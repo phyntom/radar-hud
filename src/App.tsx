@@ -1,7 +1,6 @@
-import { ActionIcon, AppShell, Text } from '@mantine/core';
+import { AppShell, Text } from '@mantine/core';
 import './App.css';
 import { useDisclosure } from '@mantine/hooks';
-import type { IconBaseProps } from 'node_modules/react-icons/lib/iconBase';
 import { BsChevronLeft, BsChevronRight } from 'react-icons/bs';
 import Header from './components/Header';
 import { useThemeColors } from './useThemeColors';
@@ -11,17 +10,6 @@ function App() {
   const [leftOpen, { toggle: toggleLeft }] = useDisclosure(true);
   const [rightOpen, { toggle: toggleRight }] = useDisclosure(true);
   const colors = useThemeColors();
-
-  const actionIcons: IconBaseProps = {
-    size: 18,
-    stroke: '1.5',
-    color: '#4a5568',
-  };
-
-  const handleClose = () => {
-    // handle close app feature
-    return;
-  };
 
   return (
     <AppShell
