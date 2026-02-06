@@ -58,26 +58,34 @@ function App() {
         toggleRight={toggleRight}
       />
       <AppShell.Navbar>
-        <div style={{ position: 'relative', height: '100%' }}>    
+        <div style={{ position: 'relative', height: '100%' }}>
           <Text>Navbar Content</Text>
-           <Text>Navbar Content</Text>
-            <Text>Navbar Content</Text>
+          <Text>Navbar Content</Text>
+          <Text>Navbar Content</Text>
           <SideToggle ariaLabel="radar icon" toggle={toggleLeft} side="left">
-            {leftOpen ? <BsChevronLeft size={10} stroke="1.5" color="#4a5568" /> : <BsChevronRight size={10} stroke="1.5" color="#4a5568" />}
+            {leftOpen ? (
+              <BsChevronLeft size={10} stroke="1.5" color="#4a5568" />
+            ) : (
+              <BsChevronRight size={10} stroke="1.5" color="#4a5568" />
+            )}
           </SideToggle>
-        </div>  
+        </div>
       </AppShell.Navbar>
       <AppShell.Main>
         <Text>Radar HUD</Text>
       </AppShell.Main>
       <AppShell.Aside>
-        <div style={{ position: 'relative', height:'100%'}}>
+        <div style={{ position: 'relative', height: '100%' }}>
           <Text>Aside Content</Text>
-           <Text>Aside Content</Text>
-            <Text>Aside Content</Text>
-            
+          <Text>Aside Content</Text>
+          <Text>Aside Content</Text>
+
           <SideToggle ariaLabel="radar icon" toggle={toggleRight} side="right">
-            {rightOpen ? <BsChevronRight size={10} stroke="1.5" color="#4a5568" /> : <BsChevronLeft size={10} stroke="1.5" color="#4a5568" />}
+            {rightOpen ? (
+              <BsChevronRight size={10} stroke="1.5" color="#4a5568" />
+            ) : (
+              <BsChevronLeft size={10} stroke="1.5" color="#4a5568" />
+            )}
           </SideToggle>
         </div>
       </AppShell.Aside>
