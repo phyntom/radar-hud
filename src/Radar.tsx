@@ -5,7 +5,7 @@ import { initRadarGPU } from "./radar/webgpu";
 export default function Radar() {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [size, setSize] = useState(680);
+  const [size, setSize] = useState(750);
 
   // Handle resize
   useEffect(() => {
