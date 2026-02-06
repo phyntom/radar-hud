@@ -1,12 +1,15 @@
 /// <reference types="@webgpu/types" />
 import radarShader from "./shader.wgsl?raw";
-import type { Aircraft } from "./types";
-import { updateAircraft } from "./aircrafts";
+import type { Aircraft } from "@/types/Aircraft";
+
+export interface RadarRenderer {
+  updateAircrafts: (aircrafts: Aircraft[]) => void;
+  destroy: () => void;
+}
 
 export async function initRadarGPU(
   canvas: HTMLCanvasElement,
-  aircrafts: Aircraft[],
-): Promise<() => void> {
+): Promise<RadarRenderer> {
   if (!navigator.gpu) {
     throw new Error("WebGPU not supported");
   }
@@ -35,7 +38,7 @@ export async function initRadarGPU(
     usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
   });
 
-  const maxAircrafts = 64;
+  const maxAircrafts = 128;
   const aircraftBuffer = device.createBuffer({
     size: maxAircrafts * 16,
     usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
@@ -87,37 +90,42 @@ export async function initRadarGPU(
     ],
   });
 
-  /* ---------------- Animation Loop ---------------- */
+  /* ---------------- State ---------------- */
 
   let time = 0;
-  let last = performance.now();
+  let lastFrameTime = performance.now();
   let rafId = 0;
+  let isDestroyed = false;
+  let currentAircrafts: Aircraft[] = [];
 
-  function frame(now: number) {
-    const dt = (now - last) / 1000;
-    last = now;
+  /* ---------------- Render Loop ---------------- */
+
+  function render() {
+    if (isDestroyed) return;
+
+    const now = performance.now();
+    const dt = (now - lastFrameTime) / 1000;
+    lastFrameTime = now;
     time += dt;
-
-    // Update aircraft positions with collision avoidance
-    for (const aircraft of aircrafts) {
-      updateAircraft(aircraft, dt, aircrafts);
-    }
 
     // Upload uniforms
     device.queue.writeBuffer(
       uniformBuffer,
       0,
-      new Float32Array([time, aircrafts.length, width, height]),
+      new Float32Array([time, currentAircrafts.length, width, height]),
     );
 
-    // Upload aircraft data: pos.xy, strength (affected by altitude), heading
-    const aircraftData = new Float32Array(aircrafts.length * 4);
-    aircrafts.forEach((a, i) => {
+    // Upload aircraft data: x, y, strength, heading
+    const count = Math.min(currentAircrafts.length, maxAircrafts);
+    const aircraftData = new Float32Array(count * 4);
+
+    for (let i = 0; i < count; i++) {
+      const a = currentAircrafts[i];
       aircraftData[i * 4 + 0] = a.x;
       aircraftData[i * 4 + 1] = a.y;
-      aircraftData[i * 4 + 2] = a.strength * a.altitude; // Blip size varies with altitude
+      aircraftData[i * 4 + 2] = a.strength;
       aircraftData[i * 4 + 3] = a.heading;
-    });
+    }
 
     device.queue.writeBuffer(aircraftBuffer, 0, aircraftData);
 
@@ -129,7 +137,7 @@ export async function initRadarGPU(
           view: context.getCurrentTexture().createView(),
           loadOp: "clear",
           storeOp: "store",
-          clearValue: { r: 0, g: 0, b: 0, a: 1 },
+          clearValue: { r: 0.02, g: 0.03, b: 0.05, a: 1 },
         },
       ],
     });
@@ -140,15 +148,21 @@ export async function initRadarGPU(
     pass.end();
 
     device.queue.submit([encoder.finish()]);
-    rafId = requestAnimationFrame(frame);
+    rafId = requestAnimationFrame(render);
   }
 
-  rafId = requestAnimationFrame(frame);
+  rafId = requestAnimationFrame(render);
 
-  /* ---------------- Cleanup ---------------- */
+  /* ---------------- Public API ---------------- */
 
-  return () => {
-    cancelAnimationFrame(rafId);
-    device.destroy();
+  return {
+    updateAircrafts(aircrafts: Aircraft[]) {
+      currentAircrafts = aircrafts;
+    },
+    destroy() {
+      isDestroyed = true;
+      cancelAnimationFrame(rafId);
+      device.destroy();
+    },
   };
 }
