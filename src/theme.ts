@@ -1,34 +1,10 @@
-import { createTheme, type CSSVariablesResolver, type MantineColorsTuple } from '@mantine/core';
+import {
+  createTheme,
+  type CSSVariablesResolver,
+  type MantineColorsTuple,
+} from '@mantine/core';
 
-// Primary brand color (cyan from the interface)
-// const brandColor: MantineColorsTuple = [
-//   '#e0f9ff',
-//   '#b3f0ff',
-//   '#80e7ff',
-//   '#4dddff',
-//   '#1ad4ff',
-//   '#00bcd4', // Main cyan
-//   '#00acc1',
-//   '#0097a7',
-//   '#00838f',
-//   '#006064',
-// ];
-
-// Secondary accent color (green)
-const accentGreen: MantineColorsTuple = [
-  '#e8f5e9',
-  '#c8e6c9',
-  '#a5d6a7',
-  '#81c784',
-  '#66bb6a',
-  '#4caf50', // Main green
-  '#43a047',
-  '#388e3c',
-  '#2e7d32',
-  '#1b5e20',
-];
-
-const brandColor: MantineColorsTuple =[
+const brandColor: MantineColorsTuple = [
   '#6d7482', // lightest (index 0)
   '#5a6170', // lighter
   '#4a5568', // light
@@ -46,8 +22,6 @@ export const theme = createTheme({
 
   colors: {
     brand: brandColor,
-    accent: accentGreen,
-    // charcoal: charcoalColor,
   },
   other: {
     // Light mode
