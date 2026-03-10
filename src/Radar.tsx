@@ -9,29 +9,7 @@ import {
 export default function Radar() {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const rendererRef = useRef<RadarRenderer | null>(null);
-  const clientRef = useRef<RadarStreamClient | null>(null);
-
   const [size, setSize] = useState(680);
-  const [status, setStatus] = useState<StreamStatus>({
-    connected: false,
-    isPlaying: false,
-    speed: 1,
-    progress: 0,
-    totalMessages: 0,
-  });
-  const [aircraftCount, setAircraftCount] = useState(0);
-  const [simTime, setSimTime] = useState(0);
-  const [connectionError, setConnectionError] = useState<string | null>(null);
-
-  // Format milliseconds to HH:MM:SS
-  const formatTime = useCallback((msec: number) => {
-    const totalSeconds = Math.floor(msec / 1000);
-    const hours = Math.floor(totalSeconds / 3600);
-    const minutes = Math.floor((totalSeconds % 3600) / 60);
-    const seconds = totalSeconds % 60;
-    return `${hours.toString().padStart(2, "0")}:${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
-  }, []);
 
   // Handle resize
   useEffect(() => {
